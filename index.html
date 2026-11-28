@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>HOSPIQ — Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+Devanagari:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- Icon sprites -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 114 114"><circle cx="57" cy="57" r="52" fill="none" stroke="currentColor" stroke-width="10"/><path d="M36 62l16 15 27-32" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-user" viewBox="0 0 42 42"><circle cx="21" cy="21" r="18.5" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="21" cy="16" r="5" fill="none" stroke="currentColor" stroke-width="4"/><path d="M9.5 34c2.5-4.5 6.6-7 11.5-7s9 2.5 11.5 7" fill="none" stroke="currentColor" stroke-width="4"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 30 30"><rect x="2" y="5" width="26" height="23" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 12h26M9 2v6M21 2v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-target" viewBox="0 0 28 28"><circle cx="14" cy="14" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="14" r="4.5" fill="currentColor"/><path d="M14 1v4M14 23v4M1 14h4M23 14h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 28 28"><path d="M14 26s-9-8.2-9-15a9 9 0 0118 0c0 6.8-9 15-9 15z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="14" cy="11" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M2 7l10 11L22 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="stage">
+
+  <!-- Presenter panel (desktop only) -->
+  <aside class="panel" id="panel">
+    <h1>HOSPIQ</h1>
+    <p class="hint">Clickable prototype. Use the buttons inside the phone, or jump to any screen here.</p>
+    <div id="panel-links"></div>
+    <button class="restart" data-restart>Restart demo</button>
+  </aside>
+
+  <div class="phone-wrap" id="phone-wrap">
+    <main class="phone" id="phone">
+
+      <!-- 22 · Language -->
+      <section class="screen" id="language" data-title="Choose language" data-group="Onboarding">
+        <header class="topbar"></header>
+        <div class="body stack" style="padding-top:335px">
+          <p>Choose language</p>
+          <div class="lang-row">
+            <button class="btn" data-go="welcome" data-lang="en">English</button>
+            <button class="btn" data-go="welcome" data-lang="hi">हिंदी</button>
+            <button class="btn" data-go="welcome" data-lang="mr">मराठी</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 32 · Welcome -->
+      <section class="screen" id="welcome" data-title="Welcome" data-group="Onboarding">
+        <header class="topbar"></header>
+        <div class="body stack welcome" style="padding-top:253px">
+          <div>
+            <h1>Welcome to HOSPIQ</h1>
+            <p class="tag">Your hospital visit, made easier</p>
+            <p class="q" style="margin-top:34px">New Patient?</p>
+            <button class="btn" data-go="create" data-flow="new">Create your hospital account</button>
+            <p class="q" style="margin-top:38px">Existing Patient?</p>
+            <button class="btn" data-go="login" data-flow="login">Login using your Patient ID</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 33 · Create account -->
+      <section class="screen" id="create" data-title="Create account" data-group="Onboarding">
+        <header class="topbar"></header>
+        <div class="body stack auth" style="padding-top:219px">
+          <div style="width:100%; display:flex; flex-direction:column; align-items:center">
+            <svg class="icon"><use href="#i-user"/></svg>
+            <h1 class="title">Create Account</h1>
+            <p>Enter your mobile number to get started.</p>
+            <input class="field" type="tel" inputmode="numeric" maxlength="14" placeholder="+91 Enter mobile number" />
+            <button class="btn cta" data-go="otp">SEND OTP</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Login (not in the Figma export: built from the Create Account layout) -->
+      <section class="screen" id="login" data-title="Login (added)" data-group="Onboarding">
+        <header class="topbar"></header>
+        <div class="body stack auth" style="padding-top:219px">
+          <div style="width:100%; display:flex; flex-direction:column; align-items:center">
+            <svg class="icon"><use href="#i-user"/></svg>
+            <h1 class="title">Login</h1>
+            <p>Enter your Patient ID to continue.</p>
+            <input class="field" type="text" placeholder="Patient ID (e.g. HSP00124)" />
+            <button class="btn cta" data-go="otp">SEND OTP</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 35 · OTP -->
+      <section class="screen" id="otp" data-title="Enter OTP" data-group="Onboarding">
+        <header class="topbar shadow"></header>
+        <div class="body stack otp" style="padding-top:277px">
+          <div>
+            <p>Enter the 6-digit OTP sent to your mobile number.</p>
+            <div class="otp-boxes" id="otp-boxes">
+              <input maxlength="1" inputmode="numeric" aria-label="Digit 1" />
+              <input maxlength="1" inputmode="numeric" aria-label="Digit 2" />
+              <input maxlength="1" inputmode="numeric" aria-label="Digit 3" />
+              <input maxlength="1" inputmode="numeric" aria-label="Digit 4" />
+              <input maxlength="1" inputmode="numeric" aria-label="Digit 5" />
+              <input maxlength="1" inputmode="numeric" aria-label="Digit 6" />
+            </div>
+            <p class="resend"><button data-toast="A new OTP has been sent">Resend OTP</button></p>
+            <button class="btn cta" data-action="verify">VERIFY</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 36 / 45 · Personal information -->
+      <section class="screen" id="personal" data-title="Personal information" data-group="Onboarding">
+        <header class="topbar"></header>
+        <div class="body reg">
+          <div class="card">
+            <h2 class="title">Personal Information</h2>
+            <p class="step">Step 1 of 2</p>
+            <label class="label" for="f-name">Full Name</label>
+            <input class="field" id="f-name" placeholder="Enter your full name" />
+            <label class="label" for="f-dob">Date of Birth</label>
+            <input class="field" id="f-dob" placeholder="DD/MM/YY" inputmode="numeric" />
+            <span class="label">Gender</span>
+            <div class="gender" data-radio-group="gender">
+              <button type="button"><span class="radio"></span><span>Male</span></button>
+              <button type="button"><span class="radio"></span><span>Female</span></button>
+              <button type="button"><span class="radio"></span><span>Other</span></button>
+            </div>
+            <label class="label" for="f-email">Email Address (Optional)</label>
+            <input class="field" id="f-email" type="email" placeholder="Enter your email" />
+            <label class="label" for="f-addr">Address</label>
+            <input class="field" id="f-addr" placeholder="Enter your address" />
+            <div class="center-btn"><button class="btn cta" style="width:115px" data-go="details">CONTINUE</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 37 / 46 / 47 / 48 / 52 · Additional details -->
+      <section class="screen" id="details" data-title="Additional details" data-group="Onboarding">
+        <header class="topbar"></header>
+        <div class="body reg">
+          <div class="card tall">
+            <h2 class="title">Additional Details</h2>
+            <p class="step">Step 2 of 2</p>
+            <label class="label" for="f-ec">Emergency Contact Name</label>
+            <input class="field" id="f-ec" placeholder="Enter contact name" />
+            <label class="label" for="f-en">Emergency Contact Number</label>
+            <input class="field" id="f-en" type="tel" inputmode="numeric" placeholder="Enter mobile number" />
+            <span class="label">Blood Group (Optional)</span>
+            <div class="select" id="blood">
+              <button type="button" class="select-head"><span id="blood-value">Select blood group</span><svg><use href="#i-chev"/></svg></button>
+              <div class="select-list" data-radio-group="blood">
+                <button type="button"><span>A+</span><span class="radio"></span></button>
+                <button type="button"><span>AB-</span><span class="radio"></span></button>
+                <button type="button"><span>A-</span><span class="radio"></span></button>
+                <button type="button"><span>O+</span><span class="radio"></span></button>
+                <button type="button"><span>B+</span><span class="radio"></span></button>
+                <button type="button"><span>O-</span><span class="radio"></span></button>
+                <button type="button"><span>B-</span><span class="radio"></span></button>
+                <span></span>
+                <button type="button"><span>AB+</span><span class="radio"></span></button>
+              </div>
+            </div>
+            <button type="button" class="agree" id="agree"><span class="radio"></span><span>I agree to the hospital's privacy policy and terms.</span></button>
+            <div class="center-btn"><button class="btn cta" style="width:206px" data-action="submit-reg">SUBMIT REGISTRATION</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 25 · Home -->
+      <section class="screen" id="home" data-title="Home" data-group="Home">
+        <header class="topbar"></header>
+        <div class="body center home">
+          <div style="width:100%; padding: 0 7px; margin-top:30px">
+            <p class="home-title">What would you like to do?</p>
+            <div class="grid2">
+              <button class="btn" data-go="departments">Book an appointment</button>
+              <button class="btn" data-go="queue">Queue status</button>
+              <button class="btn" data-go="navigation">Hospital navigation</button>
+              <button class="btn" data-go="bills">Billing &amp; payments</button>
+              <button class="btn" data-go="health">My health information</button>
+              <button class="btn" data-toast="Medical history — coming soon">Medical history</button>
+              <button class="btn span" data-toast="Family records — coming soon">Family records</button>
+            </div>
+          </div>
+        </div>
+        <footer class="bottombar"></footer>
+      </section>
+
+      <!-- 26 · Departments -->
+      <section class="screen" id="departments" data-title="Choose department" data-group="Appointments">
+        <header class="topbar"></header>
+        <div class="body dept">
+          <div class="search"><input class="field" id="dept-search" placeholder="Search doctor/department" /></div>
+          <p class="sub">Choose a department</p>
+          <div class="grid2" id="dept-grid" data-radio-group="dept" data-select-style>
+            <button class="btn">Cardiology</button>
+            <button class="btn">Orthopaedics</button>
+            <button class="btn">Dermatology</button>
+            <button class="btn">Neurology</button>
+            <button class="btn">Paediatrics</button>
+            <button class="btn">General Medicine</button>
+          </div>
+          <button class="link regular more" data-go="doctor">View Doctors</button>
+        </div>
+        <footer class="bottombar"></footer>
+      </section>
+
+      <!-- 27 · Doctor & slots -->
+      <section class="screen" id="doctor" data-title="Doctor & time slot" data-group="Appointments">
+        <header class="topbar"></header>
+        <div class="body doctor">
+          <div class="doc-head">
+            <img src="assets/dr-mehta.png" alt="Dr. R. Mehta" />
+            <div><b>Dr. R. Mehta</b><br />Cardiologist<br />15 years experience</div>
+          </div>
+          <p class="sub">Choose appointment date</p>
+          <label class="btn date-btn">
+            <svg><use href="#i-cal"/></svg>
+            <span id="date-label">11 December 2026</span>
+            <input type="date" id="date-input" value="2026-12-11" aria-label="Appointment date" />
+          </label>
+          <p class="sub" style="margin-top:30px">Available slots</p>
+          <div class="slots" id="slots">
+            <button class="btn">10:00 AM</button>
+            <button class="btn">11:30 AM</button>
+            <button class="btn">3:30 PM</button>
+            <button class="btn">5:00 PM</button>
+            <button class="btn span">7:00 PM</button>
+          </div>
+        </div>
+        <footer class="bottombar"></footer>
+      </section>
+
+      <!-- 28 · Booked -->
+      <section class="screen" id="booked" data-title="Appointment booked" data-group="Appointments">
+        <header class="topbar"></header>
+        <div class="body confirm">
+          <div class="card">
+            <svg class="check"><use href="#i-check"/></svg>
+            <p class="msg">Appointment booked!</p>
+            <p class="doc">Dr. R. Mehta – Cardiology<br /><span data-bind="when">18 November · 4:30 PM</span></p>
+            <p class="tokenlbl">YOUR DIGITAL TOKEN</p>
+            <p class="token">A024</p>
+            <button class="btn" style="width:169px" data-go="queue">TRACK MY QUEUE</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 29 · Queue status -->
+      <section class="screen" id="queue" data-title="Queue status" data-group="Appointments">
+        <header class="topbar"></header>
+        <div class="body queue">
+          <p class="lbl">YOUR DIGITAL TOKEN</p>
+          <p class="tok">A024</p>
+          <p class="who">Cardiology – Dr. R. Mehta<br />Appointment: <span data-bind="time">4:30 PM</span></p>
+          <div class="stats">
+            <div class="card"><span id="q-now">A020</span><br />Now serving</div>
+            <div class="card"><span id="q-ahead">3</span><br />People ahead</div>
+          </div>
+          <p class="wait">ESTIMATED WAITING TIME</p>
+          <p class="mins"><span id="q-mins">35</span> minutes</p>
+          <p>You can wait outside the hospital.</p>
+          <div class="card notif" id="notif">
+            <b>Notification preview</b><br />
+            Your turn is approaching! Please start travelling to the hospital.
+          </div>
+        </div>
+        <footer class="bottombar"></footer>
+      </section>
+
+      <!-- 42 · Hospital navigation -->
+      <section class="screen" id="navigation" data-title="Hospital navigation" data-group="Navigation">
+        <header class="topbar"></header>
+        <div class="body nav">
+          <p class="h">Hospital Navigation</p>
+          <p class="label">Your location</p>
+          <div class="field-icon"><svg><use href="#i-target"/></svg><input class="field" id="nav-from" placeholder="Enter your location or entry point" /></div>
+          <p class="label" style="margin-top:36px">Find your destination inside the hospital.</p>
+          <div class="field-icon"><svg><use href="#i-pin"/></svg><input class="field" id="nav-to" placeholder="Search department, doctor, room or facility" /></div>
+          <p class="label" style="margin-left:4px">Popular destinations</p>
+          <div class="grid2" id="destinations">
+            <button class="btn">OPD</button>
+            <button class="btn">Laboratory</button>
+            <button class="btn">Pharmacy</button>
+            <button class="btn">Radiology</button>
+            <button class="btn">Billing</button>
+            <button class="btn">Emergency</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 43 · Route -->
+      <section class="screen" id="route" data-title="Route" data-group="Navigation">
+        <header class="topbar"></header>
+        <div class="body route">
+          <div class="field-icon"><svg><use href="#i-target"/></svg><input class="field" id="route-from" value="Main Entrance" readonly /></div>
+          <div class="field-icon"><svg><use href="#i-pin"/></svg><input class="field" id="route-to" value="Cardiology Room 204" readonly /></div>
+          <p class="eta">Estimated time - <span id="eta">6</span> minutes</p>
+          <div class="card diagram">
+            <svg viewBox="0 0 260 400" aria-label="Route diagram">
+              <g text-anchor="middle" fill="#000">
+                <text x="130" y="19" id="d-from">Main Entrance</text>
+                <text x="130" y="91">Main Corridor</text>
+                <text x="66" y="168">Lift A</text>
+                <text x="196" y="168">Lift B</text>
+                <text x="130" y="249">Floor 2</text>
+                <text x="130" y="310">Take a right</text>
+                <text x="130" y="386" id="d-to">Cardiology · Room 204</text>
+              </g>
+              <g stroke="#000" stroke-width="1" fill="none">
+                <path d="M130 30v42"/>
+                <path d="M130 101v24M87 125h86M87 125v26M173 125v26"/>
+                <path d="M87 178v25M173 178v25M87 203h86M130 203v27"/>
+                <path d="M130 259v32"/>
+                <path d="M130 322v42"/>
+              </g>
+            </svg>
+          </div>
+          <div class="actions"><button class="btn cta" data-go="map">OPEN LIVE NAVIGATION</button></div>
+        </div>
+      </section>
+
+      <!-- 44 · Map -->
+      <section class="screen" id="map" data-title="Live map" data-group="Navigation">
+        <header class="topbar"></header>
+        <div class="body map" style="padding:0 18px">
+          <p class="h">Ground floor</p>
+          <div class="mapbox">
+            <img src="assets/floor-map.png" alt="Ground floor map with route to the lifts" />
+            <span class="you" aria-hidden="true"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 23 · Bills -->
+      <section class="screen" id="bills" data-title="Bills" data-group="Billing">
+        <header class="topbar"></header>
+        <div class="body bills">
+          <p class="total">TOTAL PENDING AMOUNT<br /><b>₹ 2,500</b></p>
+          <div class="card bill">
+            Consultation Bill<br />Dr. Sharma · 24 Nov 2026<br />₹ 1,500
+            <span class="status">Unpaid</span>
+            <button class="link" data-go="invoice">View bill details</button>
+          </div>
+          <div class="card bill">
+            Diagnostic Test<br />Blood test · 24 Nov 2026<br />₹ 1,000
+            <span class="status">Unpaid</span>
+            <button class="link" data-go="invoice">View bill details</button>
+          </div>
+          <div class="actions">
+            <button class="btn cta" data-go="payment">PROCEED TO PAYMENT</button><br />
+            <button class="link" data-toast="Bill PDF downloaded">Download bill PDF</button>
+          </div>
+        </div>
+        <footer class="bottombar"></footer>
+      </section>
+
+      <!-- 24 · Invoice -->
+      <section class="screen" id="invoice" data-title="Invoice" data-group="Billing">
+        <header class="topbar"></header>
+        <div class="body invoice">
+          <p class="head"><b>Hospital Invoice</b><br />Invoice No: HSP10245</p>
+          <div class="card table">
+            <div>Patient information</div>
+            <div>Patient: <b>Rahul Mehta</b><br />Patient ID: <b>HSP00124</b><br />Date: <b>24 Nov 2026</b></div>
+            <div>Bill breakdown</div>
+            <div>Consultation - <b>₹1,000</b><br />Registration - <b>₹200</b><br />Service charges - <b>₹300</b></div>
+            <div class="total"><span>Amount payable</span><b>₹1,500</b></div>
+          </div>
+          <div class="actions"><button class="link" data-toast="Invoice downloaded">Download Invoice</button></div>
+        </div>
+        <footer class="bottombar"></footer>
+      </section>
+
+      <!-- 30 / 50 · Payment method -->
+      <section class="screen" id="payment" data-title="Payment method" data-group="Billing">
+        <header class="topbar"></header>
+        <div class="body pay">
+          <p class="amt">AMOUNT TO PAY<br /><b>₹2,500</b></p>
+          <h2>Select payment method</h2>
+          <div data-radio-group="pay">
+            <button class="opt" data-value="UPI"><span>UPI<br />Google Pay, PhonePe, Paytm</span><span class="radio"></span></button>
+            <button class="opt" data-value="Card"><span>Credit / Debit Card</span><span class="radio"></span></button>
+            <button class="opt" data-value="Net Banking"><span>Net Banking</span><span class="radio"></span></button>
+            <button class="opt" data-value="Hospital Counter"><span>Pay at Hospital Counter</span><span class="radio"></span></button>
+          </div>
+          <div class="actions"><button class="btn cta" data-action="pay">PAY ₹2,500</button></div>
+        </div>
+        <footer class="bottombar"></footer>
+      </section>
+
+      <!-- 31 · Payment successful -->
+      <section class="screen" id="paid" data-title="Payment successful" data-group="Billing">
+        <header class="topbar"></header>
+        <div class="body confirm paid">
+          <div class="card">
+            <svg class="check"><use href="#i-check"/></svg>
+            <p class="msg">Payment Successful!</p>
+            <p class="lines">
+              <b>₹2,500 Paid</b><br />
+              Transaction ID: <b>TXN245810</b><br />
+              Bill number - <b>HSP10245</b><br />
+              Payment method - <b data-bind="method">UPI</b><br />
+              Date - <b>24 Nov 2026</b>
+            </p>
+            <button class="link" data-toast="Receipt downloaded">DOWNLOAD RECEIPT</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 38 / 51 · My health -->
+      <section class="screen" id="health" data-title="My health" data-group="My health">
+        <header class="topbar"></header>
+        <div class="body health">
+          <p class="h">My Health</p>
+          <p class="s">Access your medical information</p>
+          <button class="hcard" data-go="reports"><b>Medical Reports</b><span>Blood tests, X-rays, scans and lab results</span></button>
+          <button class="hcard" data-go="prescriptions"><b>Prescriptions</b><span>Current and previous prescriptions</span></button>
+          <button class="hcard" data-toast="Medical history — coming soon"><b>Medical History</b><span>Previous consultations and treatments</span></button>
+          <button class="hcard" data-toast="Upcoming tests — coming soon"><b>Upcoming Tests</b></button>
+        </div>
+      </section>
+
+      <!-- 39 · Medical reports -->
+      <section class="screen" id="reports" data-title="Medical reports" data-group="My health">
+        <header class="topbar"></header>
+        <div class="body reports">
+          <p class="h">Medical Reports</p>
+          <input class="field" id="report-search" placeholder="Search reports" />
+          <div class="chips" id="chips">
+            <button class="on" data-filter="all">All</button>
+            <button data-filter="lab">Lab</button>
+            <button data-filter="scan">Scans</button>
+          </div>
+          <div id="report-list">
+            <div class="card rcard" data-kind="lab">
+              <div><b>Complete Blood Count</b><br />24 Nov 2026 · Laboratory<br />PDF Report · 2 pages</div>
+              <div class="st">Ready<br /><br /><button class="link regular v" data-report="cbc">View</button></div>
+            </div>
+            <div class="card rcard" data-kind="scan">
+              <div><b>Chest X-Ray</b><br />20 Nov 2026 · Radiology<br />PDF Report · 1 page</div>
+              <div class="st">Ready<br /><br /><button class="link regular v" data-report="xray">View</button></div>
+            </div>
+            <div class="card rcard" data-kind="lab">
+              <div><b>Thyroid Test</b><br />24 Nov 2026 · Laboratory<br />Report not yet available</div>
+              <div class="st" style="margin-right:-18px">Processing</div>
+            </div>
+          </div>
+          <p class="empty" id="report-empty">No reports match your search.</p>
+        </div>
+      </section>
+
+      <!-- 40 · Report detail -->
+      <section class="screen" id="report" data-title="Report detail" data-group="My health">
+        <header class="topbar"></header>
+        <div class="body report">
+          <div class="card">
+            <p><b data-bind="r-title">Complete Blood Count</b></p>
+            <p class="row"><span>Report ID: <b data-bind="r-id">LAB10245</b></span><b>Available</b></p>
+            <p>Patient Name: <b>Rahul Mehta</b></p>
+            <p>Test Date: <b data-bind="r-date">24 Nov 2026</b></p>
+            <p>Department: <b data-bind="r-dept">Laboratory</b></p>
+          </div>
+          <p class="pv">Report Preview</p>
+          <p class="pv-s tiny">PDF document preview appears here</p>
+          <div class="card preview">
+            <img src="assets/pdf-icon.png" alt="" />
+            <span data-bind="r-file">CBC_Report.pdf</span><br />
+            <span data-bind="r-pages">2 pages</span>
+          </div>
+          <div class="actions">
+            <button class="btn cta" data-toast="Report downloaded">DOWNLOAD REPORT</button><br />
+            <button class="link" data-toast="Secure share link copied">Share report securely</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 41 · Prescriptions -->
+      <section class="screen" id="prescriptions" data-title="Prescriptions" data-group="My health">
+        <header class="topbar"></header>
+        <div class="body rx">
+          <p class="h">Prescription – Dr. Sharma</p>
+          <p class="m tiny light" style="font-size:12px">24 Nov 2026 · General Medicine</p>
+          <div class="card">
+            Medicines prescribed
+            <ul>
+              <li><b>Medicine A</b> – As directed by doctor</li>
+              <li><b>Medicine B</b> – As directed by doctor</li>
+            </ul>
+            <button class="link" data-toast="Full prescription — coming soon">View full prescription</button>
+          </div>
+          <div class="card">
+            Previous Prescription<br />
+            <span class="tiny light">10 Oct 2026 · General Medicine</span><br />
+            <button class="link" data-toast="Full prescription — coming soon">View full prescription</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
