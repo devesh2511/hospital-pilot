@@ -288,17 +288,22 @@
   /* ---------- Scale the phone to fit the window on desktop ---------- */
   const wrap = $("#phone-wrap");
   const phone = $("#phone");
+  // Same rule as the full-screen media query in styles.css
+  const fullScreen = window.matchMedia("(max-width: 600px), (pointer: coarse) and (max-height: 500px)");
   function fit() {
-    if (window.innerWidth <= 600) {
+    if (fullScreen.matches) {
       wrap.style.width = wrap.style.height = "";
+      phone.style.transform = "";
       return;
     }
-    const scale = Math.min(1, (window.innerHeight - 48) / 917, (window.innerWidth - 48) / 412);
+    // Fit the 412x917 frame to the window; allow a little upscaling for projectors
+    const scale = Math.min(1.2, (window.innerHeight - 48) / 917, (window.innerWidth - 48) / 412);
     phone.style.transform = `scale(${scale})`;
     wrap.style.width = 412 * scale + "px";
     wrap.style.height = 917 * scale + "px";
   }
   window.addEventListener("resize", fit);
+  fullScreen.addEventListener("change", fit);
   fit();
 
   show(location.hash.slice(1) || START);

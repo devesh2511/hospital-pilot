@@ -38,7 +38,7 @@
       <!-- 22 · Language -->
       <section class="screen" id="language" data-title="Choose language" data-group="Onboarding">
         <header class="topbar"></header>
-        <div class="body stack" style="padding-top:335px">
+        <div class="body stack pt-language">
           <p>Choose language</p>
           <div class="lang-row">
             <button class="btn" data-go="welcome" data-lang="en">English</button>
@@ -51,7 +51,7 @@
       <!-- 32 · Welcome -->
       <section class="screen" id="welcome" data-title="Welcome" data-group="Onboarding">
         <header class="topbar"></header>
-        <div class="body stack welcome" style="padding-top:253px">
+        <div class="body stack welcome pt-welcome">
           <div>
             <h1>Welcome to HOSPIQ</h1>
             <p class="tag">Your hospital visit, made easier</p>
@@ -66,7 +66,7 @@
       <!-- 33 · Create account -->
       <section class="screen" id="create" data-title="Create account" data-group="Onboarding">
         <header class="topbar"></header>
-        <div class="body stack auth" style="padding-top:219px">
+        <div class="body stack auth pt-auth">
           <div style="width:100%; display:flex; flex-direction:column; align-items:center">
             <svg class="icon"><use href="#i-user"/></svg>
             <h1 class="title">Create Account</h1>
@@ -80,7 +80,7 @@
       <!-- Login (not in the Figma export: built from the Create Account layout) -->
       <section class="screen" id="login" data-title="Login (added)" data-group="Onboarding">
         <header class="topbar"></header>
-        <div class="body stack auth" style="padding-top:219px">
+        <div class="body stack auth pt-auth">
           <div style="width:100%; display:flex; flex-direction:column; align-items:center">
             <svg class="icon"><use href="#i-user"/></svg>
             <h1 class="title">Login</h1>
@@ -94,7 +94,7 @@
       <!-- 35 · OTP -->
       <section class="screen" id="otp" data-title="Enter OTP" data-group="Onboarding">
         <header class="topbar shadow"></header>
-        <div class="body stack otp" style="padding-top:277px">
+        <div class="body stack otp pt-otp">
           <div>
             <p>Enter the 6-digit OTP sent to your mobile number.</p>
             <div class="otp-boxes" id="otp-boxes">
@@ -172,8 +172,8 @@
       <!-- 25 · Home -->
       <section class="screen" id="home" data-title="Home" data-group="Home">
         <header class="topbar"></header>
-        <div class="body center home">
-          <div style="width:100%; padding: 0 7px; margin-top:30px">
+        <div class="body center home" style="padding-top:36px">
+          <div style="width:100%; padding: 0 7px">
             <p class="home-title">What would you like to do?</p>
             <div class="grid2">
               <button class="btn" data-go="departments">Book an appointment</button>
@@ -341,12 +341,12 @@
         <div class="body bills">
           <p class="total">TOTAL PENDING AMOUNT<br /><b>₹ 2,500</b></p>
           <div class="card bill">
-            Consultation Bill<br />Dr. Sharma · 24 Nov 2026<br />₹ 1,500
+            <p class="info">Consultation Bill<br />Dr. Sharma · 24 Nov 2026<br />₹ 1,500</p>
             <span class="status">Unpaid</span>
             <button class="link" data-go="invoice">View bill details</button>
           </div>
           <div class="card bill">
-            Diagnostic Test<br />Blood test · 24 Nov 2026<br />₹ 1,000
+            <p class="info">Diagnostic Test<br />Blood test · 24 Nov 2026<br />₹ 1,000</p>
             <span class="status">Unpaid</span>
             <button class="link" data-go="invoice">View bill details</button>
           </div>

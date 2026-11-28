@@ -73,18 +73,24 @@ button { cursor: pointer; border: 0; background: none; }
   position: relative;
   box-shadow: 0 0 0 10px #0b0b0b, 0 30px 60px rgba(0,0,0,.5);
   transform-origin: top left;
+  container-type: size;
 }
 
 /* Full-screen on real phones */
-@media (max-width: 600px) {
+@media (max-width: 900px) {
+  .panel { display: none; }
+}
+@media (max-width: 600px), (pointer: coarse) and (max-height: 500px) {
   body { background: var(--lime); }
   .stage { padding: 0; display: block; }
   .panel { display: none; }
-  .phone-wrap { width: 100% !important; height: 100dvh !important; }
+  .phone-wrap { width: 100% !important; height: 100vh !important; height: 100dvh !important; }
   .phone {
-    width: 100%; height: 100dvh; border-radius: 0; box-shadow: none;
+    width: 100%; height: 100vh; height: 100dvh; border-radius: 0; box-shadow: none;
     transform: none !important;
   }
+  /* Wide full-screen (landscape phone): keep the app column phone-width */
+  .body { width: 100%; max-width: 480px; align-self: center; }
 }
 
 /* ---------- Screens ---------- */
@@ -98,7 +104,7 @@ button { cursor: pointer; border: 0; background: none; }
 @keyframes fade { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
 
 .topbar {
-  flex: none; height: var(--bar); background: var(--navy);
+  flex: none; height: calc(var(--bar) + env(safe-area-inset-top, 0px)); background: var(--navy);
   position: relative; z-index: 2;
 }
 .topbar.shadow { box-shadow: var(--shadow); }
@@ -110,7 +116,7 @@ button { cursor: pointer; border: 0; background: none; }
 .back:hover { background: rgba(255,255,255,.12); }
 .back svg { width: 24px; height: 24px; }
 
-.bottombar { flex: none; height: var(--bar); background: var(--navy); }
+.bottombar { flex: none; height: calc(var(--bar) + env(safe-area-inset-bottom, 0px)); background: var(--navy); }
 
 .body {
   flex: 1; overflow-y: auto; overflow-x: hidden;
@@ -119,8 +125,16 @@ button { cursor: pointer; border: 0; background: none; }
 }
 .body::-webkit-scrollbar { display: none; }
 .body.stack { display: flex; flex-direction: column; align-items: center; text-align: center; }
+/* Top offsets measured from the Figma frames (px at 917px tall), scaled to the real screen height */
+.pt-language { padding-top: 335px; padding-top: 36.5cqh; }
+.pt-welcome  { padding-top: 253px; padding-top: 27.6cqh; }
+.pt-auth     { padding-top: 219px; padding-top: 23.9cqh; }
+.pt-otp      { padding-top: 277px; padding-top: 30.2cqh; }
+/* centred, but never clipped when the screen is shorter than the content */
+.body.center > :first-child { margin-top: auto; }
+.body.center > :last-child { margin-bottom: auto; }
 .body.center {
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
   text-align: center;
 }
 
@@ -196,13 +210,13 @@ button { cursor: pointer; border: 0; background: none; }
 /* ---------- Screen-specific ---------- */
 
 /* Language */
-.lang-row { display: flex; gap: 18px; justify-content: center; margin-top: 22px; }
-.lang-row .btn { width: 109px; height: 50px; font-weight: 700; font-size: 17px; }
+.lang-row { display: flex; gap: 18px; justify-content: center; margin-top: 22px; width: 100%; }
+.lang-row .btn { width: 109px; min-height: 50px; font-weight: 700; font-size: 17px; }
 
 /* Welcome */
 .welcome h1 { font-size: 20px; }
 .welcome .tag { font-style: italic; margin-top: 2px; }
-.welcome .btn { width: 251px; font-weight: 700; margin-top: 7px; }
+.welcome .btn { width: 251px; max-width: 100%; font-weight: 700; margin-top: 7px; }
 .welcome .q { margin-top: 40px; font-weight: 500; }
 
 /* Create account / login */
@@ -213,11 +227,11 @@ button { cursor: pointer; border: 0; background: none; }
 .auth .btn { margin-top: 25px; width: 115px; }
 
 /* OTP */
-.body.otp { padding: 0 10px 32px; }
+.body.otp { padding-left: 10px; padding-right: 10px; }
 .otp p { font-weight: 500; }
 .otp-boxes { display: flex; gap: 6px; justify-content: center; margin-top: 28px; }
 .otp-boxes input {
-  width: 48px; height: 48px; border: 0; border-radius: var(--radius);
+  flex: 0 1 48px; min-width: 0; height: 48px; border: 0; border-radius: var(--radius);
   background: var(--navy); color: var(--white); box-shadow: var(--shadow);
   text-align: center; font-size: 22px; font-weight: 600; outline: none;
 }
@@ -228,12 +242,12 @@ button { cursor: pointer; border: 0; background: none; }
 /* Registration cards */
 .reg { padding: 46px 19px 32px; }
 .reg .card { padding: 44px 26px 38px; }
-.reg .card.tall { padding-top: 106px; min-height: 672px; }
+.reg .card.tall { padding-top: 106px; padding-top: min(106px, 11.6cqh); min-height: min(672px, 73cqh); }
 .reg .step { margin: 8px 0 10px; font-size: 13px; }
 .reg .label { display: block; margin: 18px 0 14px; }
 .reg .step + .label { margin-top: 0; }
 .reg .field { font-size: 15px; }
-.gender { display: flex; gap: 30px; margin-top: -2px; }
+.gender { display: flex; flex-wrap: wrap; gap: 10px 30px; margin-top: -2px; }
 .gender button, .agree { display: inline-flex; align-items: center; gap: 4px; color: var(--navy); }
 .gender button span:last-child, .agree span:last-child { color: var(--black); font-weight: 500; }
 .reg .center-btn { display: flex; justify-content: center; margin-top: 24px; }
@@ -261,14 +275,14 @@ button { cursor: pointer; border: 0; background: none; }
 /* Home */
 .home-title { text-align: center; margin-bottom: 18px; }
 .home .grid2 { gap: 15px 18px; }
-.home .btn { height: 54px; font-size: 16px; }
+.home .btn { min-height: 54px; font-size: 16px; }
 
 /* Departments */
 .dept .search { margin-top: 35px; }
 .dept .search .field { height: 48px; padding-left: 14px; font-weight: 400; }
 .dept .sub { margin: 22px 0 24px 14px; }
 .dept .grid2 { gap: 30px 46px; padding: 0 0 0 14px; }
-.dept .btn { height: 48px; padding: 0 6px; font-size: 16px; }
+.dept .btn { min-height: 48px; padding: 0 6px; font-size: 16px; }
 .dept .more { display: block; margin: 40px auto 0; }
 
 /* Doctor */
@@ -277,36 +291,36 @@ button { cursor: pointer; border: 0; background: none; }
 .doc-head img { width: 83px; height: 82px; border: 1px solid var(--navy); object-fit: cover; display: block; }
 .doc-head div { line-height: 1.2; }
 .doctor .sub { margin: 26px 0 20px 3px; }
-.date-btn { gap: 10px; height: 47px; padding: 0 18px 0 14px; font-size: 16px; position: relative; }
+.date-btn { gap: 10px; min-height: 47px; padding: 0 18px 0 14px; font-size: 16px; position: relative; }
 .date-btn svg { width: 30px; height: 30px; }
 .date-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .slots { display: grid; grid-template-columns: 155px 155px; gap: 20px 25px; margin-top: 0; }
-.slots .btn { height: 47px; font-size: 16px; }
+.slots .btn { min-height: 47px; font-size: 16px; }
 .slots .span { grid-column: 1 / -1; justify-self: center; width: 155px; }
 
 /* Booked + Paid confirmation cards */
-.confirm { padding: 100px 46px 32px; }
+.confirm { padding: 100px 46px 32px; padding-top: 10.9cqh; }
 .confirm .card { padding: 80px 20px 60px; text-align: center; }
 .check { width: 114px; height: 114px; color: var(--navy); }
 .confirm .msg { font-size: 18px; margin-top: 18px; }
 .confirm .doc { font-size: 18px; font-weight: 700; margin-top: 28px; line-height: 1.3; }
 .confirm .tokenlbl { font-size: 18px; margin-top: 30px; }
 .confirm .token { font-size: 48px; margin-top: 6px; line-height: 1.1; }
-.confirm .btn { margin-top: 26px; font-weight: 500; font-size: 15px; text-transform: uppercase; height: 46px; }
+.confirm .btn { margin-top: 26px; font-weight: 500; font-size: 15px; text-transform: uppercase; min-height: 46px; }
 
-.paid { padding-top: 120px; padding-left: 50px; padding-right: 50px; }
+.paid { padding-top: 120px; padding-top: 13.1cqh; padding-left: 50px; padding-right: 50px; }
 .paid .card { padding: 18px 20px 42px; box-shadow: none; }
 .paid .msg { font-size: 16px; margin-top: 22px; }
 .paid .lines { margin-top: 26px; line-height: 1.75; }
 .paid .link { margin-top: 44px; }
 
 /* Queue */
-.queue { text-align: center; padding-top: 180px; }
+.queue { text-align: center; padding-top: 180px; padding-top: 19.6cqh; }
 .queue .lbl { font-size: 12px; font-weight: 700; }
 .queue .tok { font-size: 30px; font-weight: 700; margin-top: 2px; }
 .queue .who { font-weight: 700; margin-top: 18px; line-height: 1.2; }
 .stats { display: flex; justify-content: space-between; max-width: 318px; margin: 38px auto 0; }
-.stats .card { width: 132px; height: 58px; padding: 6px 11px; text-align: left; border-radius: 10px; line-height: 1.4; }
+.stats .card { width: 132px; min-height: 58px; padding: 6px 11px; text-align: left; border-radius: 10px; line-height: 1.4; }
 .queue .wait { margin-top: 38px; }
 .queue .mins { font-size: 20px; font-weight: 700; }
 .notif {
@@ -321,10 +335,11 @@ button { cursor: pointer; border: 0; background: none; }
 .bills .total { line-height: 1.2; padding-left: 0; }
 .bill { margin-top: 26px; padding: 22px 14px 12px; position: relative; line-height: 1.2; }
 .bill + .bill { margin-top: 21px; }
+.bill .info { padding-right: 64px; }
 .bill .status { position: absolute; right: 14px; top: 42px; }
 .bill .link { display: block; margin: 12px 11px 0 auto; font-weight: 400; }
 .bills .actions { text-align: center; }
-.bills .btn { margin-top: 44px; width: 219px; height: 59px; }
+.bills .btn { margin-top: 44px; width: 219px; min-height: 59px; }
 .bills .actions .link { margin-top: 44px; }
 
 /* Invoice */
@@ -349,7 +364,7 @@ button { cursor: pointer; border: 0; background: none; }
 .opt + .opt { margin-top: 15px; }
 .opt:hover { filter: brightness(1.1); }
 .pay .actions { text-align: center; margin-top: 27px; }
-.pay .btn { width: 156px; height: 59px; }
+.pay .btn { width: 156px; min-height: 59px; }
 
 /* My health */
 .health { padding: 0 35px 32px; }
@@ -391,7 +406,7 @@ button { cursor: pointer; border: 0; background: none; }
 .preview { width: 321px; max-width: 100%; margin: 36px auto 0; padding: 20px 18px 22px; text-align: center; line-height: 2.1; }
 .preview img { width: 36px; height: 46px; display: block; margin: 0 auto 4px; }
 .report .actions { text-align: center; margin-top: 29px; }
-.report .btn { width: 202px; height: 52px; }
+.report .btn { width: 202px; min-height: 52px; }
 .report .actions .link { font-weight: 500; margin-top: 30px; }
 
 /* Prescriptions */
@@ -409,7 +424,7 @@ button { cursor: pointer; border: 0; background: none; }
 .nav .field { font-size: 15px; padding-right: 8px; }
 .nav .label { margin: 18px 0 12px; }
 .nav .grid2 { gap: 15px 19px; margin-top: 14px; }
-.nav .btn { height: 43px; font-size: 16px; }
+.nav .btn { min-height: 43px; font-size: 16px; }
 
 /* Route */
 .route { padding: 0 22px 32px; }
@@ -421,10 +436,10 @@ button { cursor: pointer; border: 0; background: none; }
 .diagram svg { display: block; margin: 0 auto; width: 260px; height: 400px; }
 .diagram text { font-family: var(--font); font-size: 16px; }
 .route .actions { text-align: center; margin-top: 32px; }
-.route .btn { width: 215px; height: 53px; }
+.route .btn { width: 215px; min-height: 53px; }
 
 /* Map */
-.map .h { text-align: center; margin-top: 125px; }
+.map .h { text-align: center; margin-top: 125px; margin-top: 13.6cqh; }
 .map .mapbox { margin-top: -4px; }
 .mapbox { position: relative; width: 375px; max-width: 100%; margin: 0 auto; }
 .mapbox img { display: block; width: 100%; height: auto; }
@@ -441,6 +456,9 @@ button { cursor: pointer; border: 0; background: none; }
 
 /* Narrow phones (e.g. 360px wide) */
 @media (max-width: 400px) {
+  .confirm, .paid { padding-left: 20px; padding-right: 20px; }
+  .table .total { padding-right: 26px; }
+  .gender { gap: 10px 22px; }
   .lang-row { gap: 12px; }
   .lang-row .btn { width: auto; flex: 1; max-width: 109px; }
   .slots { grid-template-columns: repeat(2, minmax(0, 155px)); gap: 16px; }
@@ -449,4 +467,32 @@ button { cursor: pointer; border: 0; background: none; }
   .dept .grid2 { gap: 24px 20px; padding-left: 0; }
   .dept .sub { margin-left: 0; }
   .health { padding-left: 20px; padding-right: 20px; }
+}
+
+@media (max-width: 360px) {
+  .lang-row .btn { font-size: 15px; }
+  .body.otp { padding-left: 16px; padding-right: 16px; }
+  .otp-boxes { gap: 5px; }
+  .body { padding-left: 16px; padding-right: 16px; }
+  .reg { padding-left: 12px; padding-right: 12px; }
+  .reg .card { padding-left: 18px; padding-right: 18px; }
+}
+
+/* Keyboard focus */
+:focus-visible { outline: 3px solid var(--black); outline-offset: 2px; }
+.back:focus-visible, .select-head:focus-visible, .select-list button:focus-visible, .opt:focus-visible { outline-color: var(--white); }
+.field:focus-visible, .otp-boxes input:focus-visible { outline: none; }
+
+/* Respect reduced-motion settings */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Short screens (small or landscape phones): slimmer navy bars */
+@container (max-height: 700px) {
+  .screen { --bar: 60px; }
+}
+@container (max-height: 480px) {
+  .screen { --bar: 44px; }
+  .back { bottom: 2px; }
 }
