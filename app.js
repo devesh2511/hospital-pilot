@@ -11,7 +11,7 @@
   const state = {
     flow: "new",               // "new" (create account) or "login"
     date: "11 December 2026",
-    slot: null,
+    slot: null,               // picked time, booked only on "Book …"
     method: "UPI",
   };
 
@@ -22,6 +22,8 @@
     const active = document.getElementById(id);
     const body = $(".body", active);
     if (body) body.scrollTop = 0;
+    const bar = $(".topbar", active);
+    if (bar) bar.classList.remove("scrolled");
     $$("#panel-links a").forEach((a) => a.classList.toggle("current", a.dataset.id === id));
     onEnter(id);
   }
@@ -31,19 +33,54 @@
   }
   window.addEventListener("hashchange", () => show(location.hash.slice(1)));
 
-  /* ---------- Back button in every top bar except the first screen ---------- */
+  /* ---------- Top bars: back button + patient-facing title ---------- */
   screens.forEach((s) => {
-    if (s.id === START) return;
     const bar = $(".topbar", s);
-    const b = document.createElement("button");
-    b.className = "back";
-    b.setAttribute("aria-label", "Back");
-    b.innerHTML = '<svg><use href="#i-back"/></svg>';
-    b.addEventListener("click", () => {
-      if (history.length > 1) history.back();
-      else go(START);
+    if (!bar) return;
+    if (s.id !== START && !s.hasAttribute("data-root")) {
+      const b = document.createElement("button");
+      b.className = "back";
+      b.setAttribute("aria-label", "Back");
+      b.innerHTML = '<svg class="ico"><use href="#i-back"/></svg>';
+      b.addEventListener("click", () => {
+        if (history.length > 1) history.back();
+        else go(START);
+      });
+      bar.appendChild(b);
+    }
+    if (s.dataset.head) {
+      const t = document.createElement("p");
+      t.className = "bar-title";
+      t.textContent = s.dataset.head;
+      bar.appendChild(t);
+    }
+    // hairline under the bar once content scrolls beneath it
+    const body = $(".body", s);
+    body.addEventListener("scroll", () => bar.classList.toggle("scrolled", body.scrollTop > 4), { passive: true });
+  });
+
+  /* ---------- Bottom tab bar on the main screens ---------- */
+  const TABS = [
+    ["home", "home", "Home", "i-home"],
+    ["token", "queue", "My token", "i-ticket"],
+    ["way", "navigation", "Find way", "i-way"],
+    ["bills", "bills", "Bills", "i-receipt"],
+    ["health", "health", "Health", "i-pulse"],
+  ];
+  screens.forEach((s) => {
+    const current = s.dataset.tab;
+    if (!current) return;
+    const nav = document.createElement("nav");
+    nav.className = "tabbar";
+    nav.setAttribute("aria-label", "Main");
+    TABS.forEach(([key, target, label, icon]) => {
+      const b = document.createElement("button");
+      b.dataset.go = target;
+      if (key === current) b.setAttribute("aria-current", "page");
+      b.innerHTML = `<svg class="ico"><use href="#${icon}"/></svg><span>${label}</span>`;
+      nav.appendChild(b);
     });
-    bar.appendChild(b);
+    s.appendChild(nav);
   });
 
   /* ---------- Presenter panel ---------- */
@@ -72,9 +109,15 @@
   function toast(msg) {
     const t = $("#toast");
     t.textContent = msg;
+    // sit just above the bottom actions (dock, else tab bar) of the current screen
+    const active = $(".screen.active");
+    const anchor = active && ($(".dock", active) || $(".tabbar", active));
+    const ph = $("#phone"), pr = ph.getBoundingClientRect();
+    const k = pr.height / ph.offsetHeight || 1; // phone is CSS-scaled on desktop
+    t.style.bottom = anchor ? (pr.bottom - anchor.getBoundingClientRect().top) / k + 12 + "px" : "";
     t.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
   }
 
   /* ---------- Bind helpers ---------- */
@@ -109,17 +152,24 @@
   const actions = {
     verify() {
       const code = $$("#otp-boxes input").map((i) => i.value).join("");
-      if (code.length && code.length < 6) return toast("Please enter all 6 digits");
+      if (code.length && code.length < 6) return toast("Enter all 6 digits of the OTP");
       go(state.flow === "login" ? "home" : "personal");
     },
+    book() {
+      if (!state.slot) return toast("Choose a time first");
+      const shortDate = state.date.replace(/\s\d{4}$/, "");
+      bind("when", `${shortDate}, ${state.slot}`);
+      bind("time", state.slot);
+      go("booked");
+    },
     "submit-reg"() {
-      if (!$("#agree").classList.contains("checked")) return toast("Please agree to the privacy policy");
+      if (!$("#agree").classList.contains("checked")) return toast("Tick the box to accept the privacy policy");
       toast("Registration complete");
       go("home");
     },
     pay() {
       const picked = $('[data-radio-group="pay"] .checked');
-      if (!picked) return toast("Please select a payment method");
+      if (!picked) return toast("Choose how you want to pay");
       state.method = picked.dataset.value;
       bind("method", state.method);
       go("paid");
@@ -146,22 +196,25 @@
     });
   });
 
-  /* ---------- Agree toggle + blood group dropdown ---------- */
-  $("#agree").addEventListener("click", (e) => e.currentTarget.classList.toggle("checked"));
-  const blood = $("#blood");
-  $(".select-head", blood).addEventListener("click", () => blood.classList.toggle("open"));
-  $(".select-list", blood).addEventListener("pick", (e) => {
-    $("#blood-value").textContent = $("span", e.detail).textContent;
-    setTimeout(() => blood.classList.remove("open"), 250);
+  /* ---------- Agree checkbox ---------- */
+  const agree = $("#agree");
+  agree.addEventListener("click", () => {
+    agree.classList.toggle("checked");
+    agree.setAttribute("aria-checked", agree.classList.contains("checked"));
   });
 
   /* ---------- Departments: search filter ---------- */
-  $("#dept-search").addEventListener("input", (e) => {
-    const q = e.target.value.trim().toLowerCase();
+  function filterDepts() {
+    const q = $("#dept-search").value.trim().toLowerCase();
+    let visible = 0;
     $$("#dept-grid .btn").forEach((b) => {
-      b.style.visibility = !q || b.textContent.toLowerCase().includes(q) || "dr. r. mehta".includes(q) ? "" : "hidden";
+      const ok = !q || b.textContent.toLowerCase().includes(q) || ("dr. r. mehta".includes(q) && b.textContent.includes("Cardiology"));
+      b.hidden = !ok;
+      if (ok) visible++;
     });
-  });
+    $("#dept-empty").hidden = visible > 0;
+  }
+  $("#dept-search").addEventListener("input", filterDepts);
 
   /* ---------- Doctor: date + slot ---------- */
   const dateInput = $("#date-input");
@@ -174,15 +227,13 @@
   dateInput.addEventListener("click", () => dateInput.showPicker && dateInput.showPicker());
 
   const slotBtns = $$("#slots .btn");
+  const bookBtn = $("#book-btn");
   slotBtns.forEach((b) =>
     b.addEventListener("click", () => {
       slotBtns.forEach((x) => x.classList.remove("selected"));
       b.classList.add("selected");
       state.slot = b.textContent.trim();
-      const shortDate = state.date.replace(/\s\d{4}$/, "");
-      bind("when", `${shortDate} · ${state.slot}`);
-      bind("time", state.slot);
-      setTimeout(() => go("booked"), 280);
+      bookBtn.textContent = `Book ${state.slot}`;
     })
   );
 
@@ -195,6 +246,8 @@
       $("#q-now").textContent = "A0" + now;
       $("#q-ahead").textContent = ahead;
       $("#q-mins").textContent = mins;
+      // one dot per person ahead, then you
+      $("#q-dots").innerHTML = "<i></i>".repeat(ahead) + '<i class="me"></i>';
     };
     render();
     queueTimer = setInterval(() => {
@@ -271,14 +324,15 @@
   function resetAll() {
     $$("input").forEach((i) => { if (!i.readOnly && i.type !== "date") i.value = ""; });
     $$(".checked, .selected").forEach((el) => el.classList.remove("checked", "selected"));
-    $("#blood-value").textContent = "Select blood group";
-    blood.classList.remove("open");
+    agree.setAttribute("aria-checked", "false");
     dateInput.value = "2026-12-11";
     $("#date-label").textContent = state.date = "11 December 2026";
-    bind("when", "18 November · 4:30 PM");
-    bind("time", "4:30 PM");
+    state.slot = null;
+    bookBtn.textContent = "Choose a time";
+    bind("when", "11 December, 3:30 PM");
+    bind("time", "3:30 PM");
     bind("method", "UPI");
-    $$("#dept-grid .btn").forEach((b) => (b.style.visibility = ""));
+    filterDepts();
     filter = "all";
     $$("#chips button").forEach((x) => x.classList.toggle("on", x.dataset.filter === "all"));
     filterReports();
